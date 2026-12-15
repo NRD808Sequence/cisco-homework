@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WAN Basics and IP Routing: Chapter 3 Quiz</title><link rel="stylesheet" href="../../style.css"></head><body>
+<nav><a href="../../index.html">← All homework</a></nav>
+<h1 id="wan-basics-and-ip-routing-chapter-3-quiz">WAN Basics and IP
+Routing: Chapter 3 Quiz</h1>
+<p>Nikolas · Cisco class · homework for 2026-11-30</p>
+<p><strong>The assignment:</strong> answer the seven-question quiz that
+opens Chapter 3 of the <em>CCNA 200-301 Official Cert Guide, Volume
+1</em> (Odom), say why in my own words, then check the answers.</p>
+<p>The book's questions are not copied here. Each row names the topic
+only.</p>
+<h2 id="score">Score</h2>
+<p><strong>3 fully right, 2 half right, 2 wrong.</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Topic</th>
+<th>My answer</th>
+<th>Result</th>
+<th>Right answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Names for a serial link</td>
+<td>Leased circuit</td>
+<td>❌</td>
+<td>E-Line, which is an Ethernet service</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ethernet WAN, point to point (pick two)</td>
+<td>Cable runs straight to R2 · Ethernet frames</td>
+<td>Half</td>
+<td>Cable runs to the provider · Ethernet frames</td>
+</tr>
+<tr>
+<td>3</td>
+<td>What a router does with the old Ethernet header</td>
+<td>Puts the packet in a new Ethernet frame</td>
+<td>❌</td>
+<td>Never uses the old header again. The next link is PPP, not
+Ethernet</td>
+</tr>
+<tr>
+<td>4</td>
+<td>What a router looks at to route a packet</td>
+<td>Destination IP address</td>
+<td>✅</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>5</td>
+<td>When a host uses its default gateway</td>
+<td>When the destination is in another subnet</td>
+<td>✅</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>6</td>
+<td>What a routing protocol does (pick two)</td>
+<td>Advertises routes · forwards packets</td>
+<td>Half</td>
+<td>Advertises routes · learns routes</td>
+</tr>
+<tr>
+<td>7</td>
+<td>What a PC learns from another server</td>
+<td>DNS</td>
+<td>✅</td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<h2 id="my-reasoning-in-my-own-words">My reasoning, in my own words</h2>
+<ol type="1">
+<li><strong>Serial link:</strong> "A leased circuit is a dedicated
+connection between a ISP."</li>
+<li><strong>Ethernet WAN:</strong> "R1 &lt;&gt; R2 physical ethernet is
+logical connection / R1 forwarding data-link frames (layer 2 protocol)
+to R2 makes sense."</li>
+<li><strong>Old header:</strong> "My thinking is the routers purpose to
+re-encapsulate and forward the packet to the next router"</li>
+<li><strong>Routing decision:</strong> "The router re-encapsulates the
+packet and forwards the new frame to the next hop."</li>
+<li><strong>Default gateway:</strong> "This makes sense since the IP
+address of the host is on a different subnet."</li>
+<li><strong>Routing protocol:</strong> "Part of the main function of a
+router is to advertise known routes to neighboring routers. / Forwarding
+IP packets based on IP addresses is what routers do best."</li>
+<li><strong>DNS:</strong> "DNS resolves IP addresses to name so this
+would make sense to learn information from other server not directly
+connected."</li>
+</ol>
+<h2 id="what-the-misses-come-down-to">What the misses come down to</h2>
+<ul>
+<li><strong>Point-to-point</strong> means only two customer sites talk.
+It does not mean one cable joins them.</li>
+<li><strong>Routing protocols</strong> learn and advertise routes.
+<strong>Routers</strong> forward packets.</li>
+<li>A router builds a <strong>new Layer 2 header</strong> for each link,
+and its type depends on that link.</li>
+</ul>
+<p>An AI assistant helped me review the misses and lay out this
+page.</p>
+</body></html>

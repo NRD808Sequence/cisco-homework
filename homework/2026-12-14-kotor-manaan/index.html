@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KOTOR Manaan: Two Networks, One Router</title><link rel="stylesheet" href="../../style.css"></head><body>
+<nav><a href="../../index.html">← All homework</a></nav>
+<h1 id="kotor-manaan-two-networks-one-router">KOTOR Manaan: Two
+Networks, One Router</h1>
+<p>Nikolas · Cisco class · 2026-12-14</p>
+<h2 id="1-addressing-plan">1. Addressing plan</h2>
+<p>Two networks, one router. Both use a /24 mask, which is
+255.255.255.0.</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Interface</th>
+<th>IPv4</th>
+<th>Mask</th>
+<th>Gateway</th>
+<th>MAC address</th>
+<th>Why this one?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MANAAN-R1 (2811 router)</td>
+<td>FastEthernet0/0</td>
+<td>10.10.10.1</td>
+<td>/24</td>
+<td>N/A</td>
+<td>00E0.B06B.2201</td>
+<td>Republic facing router port</td>
+</tr>
+<tr>
+<td>MANAAN-R1 (2811 router)</td>
+<td>FastEthernet0/1</td>
+<td>192.168.50.1</td>
+<td>/24</td>
+<td>N/A</td>
+<td>00E0.B06B.2202</td>
+<td>Sith facing router port</td>
+</tr>
+<tr>
+<td>CORUSCANT-SW1 (2950 switch)</td>
+<td>Fa0/1 router, Fa0/2 PC1, Fa0/3 PC2</td>
+<td>none</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>0002.176B.39A0</td>
+<td>Layer 2 only, so no IP needed</td>
+</tr>
+<tr>
+<td>KORRIBAN-SW1 (2950 switch)</td>
+<td>Fa0/1 router, Fa0/2 PC1, Fa0/3 PC2</td>
+<td>none</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>0002.17E4.94EB</td>
+<td>Layer 2 only, so no IP needed</td>
+</tr>
+<tr>
+<td>REPUBLIC-PC1</td>
+<td>FastEthernet0</td>
+<td>10.10.10.11</td>
+<td>/24</td>
+<td>10.10.10.1</td>
+<td>0002.16D1.910C</td>
+<td>Republic host</td>
+</tr>
+<tr>
+<td>REPUBLIC-PC2</td>
+<td>FastEthernet0</td>
+<td>10.10.10.12</td>
+<td>/24</td>
+<td>10.10.10.1</td>
+<td>0002.4A73.0A8D</td>
+<td>Republic host</td>
+</tr>
+<tr>
+<td>SITH-PC1</td>
+<td>FastEthernet0</td>
+<td>192.168.50.11</td>
+<td>/24</td>
+<td>192.168.50.1</td>
+<td>0090.2B81.4706</td>
+<td>Sith host</td>
+</tr>
+<tr>
+<td>SITH-PC2</td>
+<td>FastEthernet0</td>
+<td>192.168.50.12</td>
+<td>/24</td>
+<td>192.168.50.1</td>
+<td>00E0.A377.E017</td>
+<td>Sith host</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Network</th>
+<th>Network ID</th>
+<th>Usable hosts</th>
+<th>Broadcast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Republic (Coruscant)</td>
+<td>10.10.10.0/24</td>
+<td>10.10.10.1 to 10.10.10.254</td>
+<td>10.10.10.255</td>
+</tr>
+<tr>
+<td>Sith (Korriban)</td>
+<td>192.168.50.0/24</td>
+<td>192.168.50.1 to 192.168.50.254</td>
+<td>192.168.50.255</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prediction, can a Republic PC reach a Sith PC?</strong>
+Before the router: no · After the router: yes · After the ACL: no</p>
+<h2 id="2-topology-and-cabling">2. Topology and cabling</h2>
+<p><strong>The topology</strong></p>
+<p><img loading="lazy" src="KOTOR-01-the-topology.png" alt="the topology" /></p>
+<p><strong>The rack</strong></p>
+<p><img loading="lazy" src="KOTOR-02-the-rack.png" alt="the rack" /></p>
+<p><strong>The office floor</strong></p>
+<p><img loading="lazy" src="KOTOR-03-the-office-floor.png"
+alt="the office floor" /></p>
+<h2 id="3-router-ports-and-routes">3. Router: ports and routes</h2>
+<p><strong>R1 interfaces and routes</strong></p>
+<p><img loading="lazy" src="KOTOR-04-R1-interfaces-and-routes.png"
+alt="R1 interfaces and routes" /></p>
+<h2 id="4-checkpoints-a-b-and-c">4. Checkpoints A, B and C</h2>
+<p><strong>REPUBLIC-PC1 checkpoints A and B</strong></p>
+<p><img loading="lazy" src="KOTOR-05-REPUBLIC-PC1-checkpoints-A-and-B.png"
+alt="REPUBLIC-PC1 checkpoints A and B" /></p>
+<p><strong>SITH-PC1 checkpoints A and B</strong></p>
+<p><img loading="lazy" src="KOTOR-06-SITH-PC1-checkpoints-A-and-B.png"
+alt="SITH-PC1 checkpoints A and B" /></p>
+<p><strong>REPUBLIC-PC1 checkpoint C</strong></p>
+<p><img loading="lazy" src="KOTOR-07-REPUBLIC-PC1-checkpoint-C.png"
+alt="REPUBLIC-PC1 checkpoint C" /></p>
+<p><strong>SITH-PC1 checkpoint C</strong></p>
+<p><img loading="lazy" src="KOTOR-08-SITH-PC1-checkpoint-C.png"
+alt="SITH-PC1 checkpoint C" /></p>
+<h2 id="simulation-mode-arp-and-icmp">Simulation mode: ARP and ICMP</h2>
+<p><strong>ARP request</strong></p>
+<p><img loading="lazy" src="KOTOR-09-ARP-request.png" alt="ARP request" /></p>
+<p><strong>Ping arriving at R1</strong></p>
+<p><img loading="lazy" src="KOTOR-10-ping-arriving-at-R1.png"
+alt="ping arriving at R1" /></p>
+<p><strong>Ping leaving R1</strong></p>
+<p><img loading="lazy" src="KOTOR-11-ping-leaving-R1.png" alt="ping leaving R1" /></p>
+<p><strong>Reply back at REPUBLIC-PC1</strong></p>
+<p><img loading="lazy" src="KOTOR-12-reply-back-at-REPUBLIC-PC1.png"
+alt="reply back at REPUBLIC-PC1" /></p>
+<h2 id="5-what-happens-to-the-packet-at-manaan">5. What happens to the
+packet at Manaan</h2>
+<p>This is the ping from REPUBLIC-PC1 to SITH-PC1 (pictures 10 and
+11).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Arriving at R1</th>
+<th>Leaving R1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source IP</td>
+<td>10.10.10.11</td>
+<td>10.10.10.11 (same)</td>
+</tr>
+<tr>
+<td>Destination IP</td>
+<td>192.168.50.11</td>
+<td>192.168.50.11 (same)</td>
+</tr>
+<tr>
+<td>Source MAC</td>
+<td>0002.16D1.910C (REPUBLIC-PC1)</td>
+<td>00E0.B06B.2202 (R1 Fa0/1)</td>
+</tr>
+<tr>
+<td>Destination MAC</td>
+<td>00E0.B06B.2201 (R1 Fa0/0)</td>
+<td>0090.2B81.4706 (SITH-PC1)</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><strong>Source IP:</strong> it stays 10.10.10.11. The router does
+not change it.</li>
+<li><strong>Destination MAC:</strong> it changes. First it is the
+router's MAC, then the router puts SITH-PC1's MAC on it.</li>
+<li><strong>What the PC must know:</strong> the destination IP and its
+default gateway, 10.10.10.1. It uses ARP to get the gateway's MAC. It
+does not need SITH-PC1's MAC.</li>
+<li><strong>Why two router addresses:</strong> The packet is crossing 2
+networks, and the router needs an address in each one to be the gateway
+for both sides.</li>
+</ol>
+<p><strong>Animation of this ping</strong></p>
+<p><img loading="lazy" src="KOTOR-13-animation-ping-across-Manaan.gif"
+alt="animation: ping across Manaan" /></p>
+<h2 id="6-incident-report">6. Incident report</h2>
+<ol type="1">
+<li><strong>Symptom:</strong> The republic PCs could ping the other
+republic PC on their own side, but not their gateway or anyone on the
+other side (Dark Side).</li>
+<li><strong>Observations:</strong> Both router ports were up/up with the
+right IPs, but CORUSCANT-SW1 had learned the MAC of router port Fa0/1
+(2202) when it should have been Fa0/0 (2201).</li>
+<li><strong>Root cause:</strong> This was my mistake the two router
+cables were swapped, so each network was plugged into the other
+network's gateway port.</li>
+<li><strong>Exact change:</strong> I moved the CORUSCANT-SW1 cable to R1
+Fa0/0 and the KORRIBAN-SW1 cable to R1 Fa0/1, and did not change any
+IPs.</li>
+<li><strong>Final verification:</strong> Both gateways answered 4 out of
+4, REPUBLIC-PC1 pinged SITH-PC1 4 out of 4, and tracert went through
+10.10.10.1 first.</li>
+</ol>
+<p><strong>Evidence from CORUSCANT-SW1,
+<code>show mac-address-table</code>:</strong></p>
+<pre><code>Before:  1    00e0.b06b.2202    DYNAMIC     Fa0/1    (R1 Fa0/1, the Sith port)
+After:   1    00e0.b06b.2201    DYNAMIC     Fa0/1    (R1 Fa0/0, the Republic port)</code></pre>
+<p><strong>Evidence from REPUBLIC-PC1:</strong></p>
+<pre><code>Before:  ping 10.10.10.1      Sent = 4, Received = 0, Lost = 4 (100% loss)
+After:   ping 10.10.10.1      Sent = 4, Received = 4, Lost = 0 (0% loss)
+After:   ping 192.168.50.11   Sent = 4, Received = 4, Lost = 0 (0% loss)</code></pre>
+<p>Picture 7 is a different run of the same test. It shows 3 out of 4
+because the first ping timed out, most likely while ARP was still
+running.</p>
+<p><strong>Animation of the fault and the fix</strong></p>
+<p><img loading="lazy" src="KOTOR-14-animation-swapped-cables.gif"
+alt="animation: the two swapped cables" /></p>
+<p><strong>Lab file:</strong>
+<code>KOTOR-MANAAN-ROUTING-WORKS.pkt</code></p>
+<p><strong>End of the homework.</strong></p>
+<p>An AI assistant helped me draft this report from my lab results.</p>
+<hr />
+<h1 id="extra-work-not-required-the-same-lab-in-cml">EXTRA WORK (not
+required): the same lab in CML</h1>
+<p>Everything above this line is the homework, done in Packet Tracer.
+Everything below is extra. I built the same network again in Cisco
+Modeling Labs (CML) to learn a second system.</p>
+<p><strong>Help I had:</strong> I typed the router addresses,
+CORUSCANT-SW1 and REPUBLIC-PC1. An AI assistant helped me finish the
+names and the other PC addresses, record the packet captures, and make
+the picture labels and animations.</p>
+<h2 id="e1-same-network-different-tool">E1. Same network, different
+tool</h2>
+<p><img loading="lazy" src="EXTRA-CML-01-topology-all-green.png"
+alt="CML topology" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Packet Tracer</th>
+<th>CML</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router and switches</td>
+<td>Simulated 2811 and 2950</td>
+<td>Cisco IOS running as virtual devices</td>
+</tr>
+<tr>
+<td>PCs</td>
+<td>Simulated PC</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td>Router ports</td>
+<td>FastEthernet0/0 and 0/1</td>
+<td>Ethernet0/0 and 0/1</td>
+</tr>
+<tr>
+<td>See a PC's IP</td>
+<td><code>ipconfig</code></td>
+<td><code>ip addr show eth0</code></td>
+</tr>
+<tr>
+<td>See a PC's ARP table</td>
+<td><code>arp -a</code></td>
+<td><code>ip neigh</code></td>
+</tr>
+<tr>
+<td>Trace the path</td>
+<td><code>tracert</code></td>
+<td><code>traceroute -n</code></td>
+</tr>
+<tr>
+<td>Look inside a packet</td>
+<td>Simulation mode</td>
+<td>Packet capture opened in Wireshark</td>
+</tr>
+<tr>
+<td>Switch MAC table</td>
+<td><code>show mac-address-table</code></td>
+<td><code>show mac address-table</code></td>
+</tr>
+</tbody>
+</table>
+<p>The IP addresses are the same as my plan. The MAC addresses are
+different because these are different devices.</p>
+<h2 id="e2-the-three-checkpoints-again">E2. The three checkpoints
+again</h2>
+<p><strong>From REPUBLIC-PC1</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-02-REPUBLIC-PC1-three-checkpoints.png"
+alt="CML REPUBLIC-PC1 checkpoints" /></p>
+<p><strong>From SITH-PC1</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-03-SITH-PC1-three-checkpoints.png"
+alt="CML SITH-PC1 checkpoints" /></p>
+<h2 id="e3-router-and-switches">E3. Router and switches</h2>
+<p><strong>MANAAN-R1: ports, routes and ARP</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-04-MANAAN-R1-ports-routes-ARP.png"
+alt="CML MANAAN-R1" /></p>
+<p><strong>CORUSCANT-SW1: ports and MAC table</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-05-CORUSCANT-SW1-ports-and-MACs.png"
+alt="CML CORUSCANT-SW1" /></p>
+<p><strong>KORRIBAN-SW1: ports and MAC table</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-06-KORRIBAN-SW1-ports-and-MACs.png"
+alt="CML KORRIBAN-SW1" /></p>
+<h2 id="e4-one-packet-captured-on-both-sides-of-the-router">E4. One
+packet, captured on both sides of the router</h2>
+<p>This is what CML added for me. I could follow one exact packet, ID
+45216, before and after the router.</p>
+<p><img loading="lazy" src="EXTRA-CML-09-animation-one-packet-captured-twice.gif"
+alt="animation: one packet captured twice" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Republic side, before</th>
+<th>Sith side, after</th>
+<th>Changed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Packet ID</td>
+<td>45216</td>
+<td>45216</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Source IP</td>
+<td>10.10.10.11</td>
+<td>10.10.10.11</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Destination IP</td>
+<td>192.168.50.11</td>
+<td>192.168.50.11</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Source MAC</td>
+<td>52:54:00:f1:bd:13 (REPUBLIC-PC1)</td>
+<td>aa:bb:cc:00:13:10 (R1 E0/1)</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Destination MAC</td>
+<td>aa:bb:cc:00:13:00 (R1 E0/0)</td>
+<td>52:54:00:9a:7d:69 (SITH-PC1)</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>64</td>
+<td>63</td>
+<td><strong>Yes</strong>, one router crossed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wireshark, Republic side</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-07-Wireshark-Republic-side.png"
+alt="Wireshark Republic side" /></p>
+<p><strong>Wireshark, Sith side</strong></p>
+<p><img loading="lazy" src="EXTRA-CML-08-Wireshark-Sith-side.png"
+alt="Wireshark Sith side" /></p>
+<p>The capture files open in Wireshark: <a
+href="EXTRA-CML-republic-side.pcap">Republic side</a> and <a
+href="EXTRA-CML-sith-side.pcap">Sith side</a>. Filter:
+<code>icmp &amp;&amp; ip.dst == 192.168.50.11</code></p>
+<h2 id="e5-where-the-router-keeps-the-new-macs">E5. Where the router
+keeps the new MACs</h2>
+<p>Part of <code>show adjacency detail</code> on MANAAN-R1, the entry
+for SITH-PC1:</p>
+<pre class="rb"><code>IP       Ethernet0/1                         192.168.50.11(7)
+                                             Encap length 14
+                                             5254009A7D69AABBCC0013100800</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part of the long number</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5254009A7D69</td>
+<td>Destination MAC: SITH-PC1</td>
+</tr>
+<tr>
+<td>AABBCC001310</td>
+<td>Source MAC: R1 E0/1</td>
+</tr>
+<tr>
+<td>0800</td>
+<td>The packet inside is IPv4</td>
+</tr>
+</tbody>
+</table>
+<p>The router already has the new Ethernet header ready, so it only has
+to put it on the packet.</p>
+<h2 id="e6-a-faster-way-to-find-my-swapped-cables">E6. A faster way to
+find my swapped cables</h2>
+<p>With hostnames set, <code>show cdp neighbors</code> on MANAAN-R1 says
+which switch is on which port:</p>
+<pre class="rb"><code>Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+KORRIBAN-SW1     Eth 0/1           135             R S I  Linux Uni Eth 0/0
+CORUSCANT-SW1    Eth 0/0           126             R S I  Linux Uni Eth 0/0</code></pre>
+<p>Here CORUSCANT is on E0/0 and KORRIBAN is on E0/1, which is correct.
+In my Packet Tracer fault they would have been the other way around.</p>
+</body></html>

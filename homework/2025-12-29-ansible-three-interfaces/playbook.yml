@@ -1,0 +1,307 @@
+---
+# Ansible Playbook for Cisco 8201-24H8FH Initial Configuration
+# This playbook deploys BGP, OSPF, EIGRP, and IPSec configurations
+
+- name: Deploy Cisco 8201-24H8FH Initial Configuration
+  hosts: cisco_routers
+  gather_facts: no
+  connection: network_cli
+  
+  vars:
+    ansible_network_os: cisco.iosxr.iosxr
+    ansible_user: admin
+    ansible_password: "{{ vault_router_password }}"
+    ansible_connection: network_cli
+    ansible_become: yes
+    ansible_become_method: enable
+    
+    # BGP Variables
+    bgp_asn: 65501
+    bgp_router_id: 169.254.90.13
+    bgp_network: 169.254.90.12/30
+    bgp_interface: HundredGigE0/0/0/0
+    bgp_interface_ip: 169.254.90.13
+    bgp_interface_mask: 255.255.255.255
+    bgp_neighbor: 169.254.90.14
+    
+    # OSPF Variables
+    ospf_process_id: 1
+    ospf_router_id: 10.30.0.1
+    ospf_area: 1
+    ospf_interface: HundredGigE0/0/0/1
+    ospf_interface_ip: 10.30.0.1
+    ospf_interface_mask: 255.255.0.0
+    
+    # EIGRP Variables
+    eigrp_asn: 20
+    eigrp_interface: HundredGigE0/0/0/2
+    eigrp_interface_ip: 192.168.50.1
+    eigrp_interface_mask: 255.255.255.0
+    
+    # IPSec Variables
+    ipsec_psk: "{{ vault_ipsec_psk }}"
+    
+  tasks:
+    # ================================================
+    # Task 1: Configure BGP Interface
+    # ================================================
+    - name: Configure BGP Interface HundredGigE0/0/0/0
+      cisco.iosxr.iosxr_config:
+        lines:
+          - description BGP Network Interface with IPSec
+          - ipv4 address {{ bgp_interface_ip }} {{ bgp_interface_mask }}
+          - no shutdown
+        parents: interface {{ bgp_interface }}
+        save_when: modified
+      tags: bgp_interface
+
+    # ================================================
+    # Task 2: Configure OSPF Interface
+    # ================================================
+    - name: Configure OSPF Interface HundredGigE0/0/0/1
+      cisco.iosxr.iosxr_config:
+        lines:
+          - description OSPF Area 1 Interface
+          - ipv4 address {{ ospf_interface_ip }} {{ ospf_interface_mask }}
+          - no shutdown
+        parents: interface {{ ospf_interface }}
+        save_when: modified
+      tags: ospf_interface
+
+    # ================================================
+    # Task 3: Configure EIGRP Interface
+    # ================================================
+    - name: Configure EIGRP Interface HundredGigE0/0/0/2
+      cisco.iosxr.iosxr_config:
+        lines:
+          - description EIGRP Network Interface
+          - ipv4 address {{ eigrp_interface_ip }} {{ eigrp_interface_mask }}
+          - no shutdown
+        parents: interface {{ eigrp_interface }}
+        save_when: modified
+      tags: eigrp_interface
+
+    # ================================================
+    # Task 4: Configure BGP
+    # ================================================
+    - name: Configure BGP AS {{ bgp_asn }}
+      cisco.iosxr.iosxr_config:
+        lines:
+          - bgp router-id {{ bgp_router_id }}
+          - address-family ipv4 unicast
+          - network {{ bgp_network }}
+          - exit-address-family
+          - neighbor {{ bgp_neighbor }}
+          - remote-as {{ bgp_asn }}
+          - description IPSec Protected BGP Peer
+          - update-source {{ bgp_interface }}
+          - address-family ipv4 unicast
+          - route-policy ACCEPT-ALL in
+          - route-policy ACCEPT-ALL out
+        parents: router bgp {{ bgp_asn }}
+        save_when: modified
+      tags: bgp
+
+    # ================================================
+    # Task 5: Configure Route Policy for BGP
+    # ================================================
+    - name: Configure BGP Route Policy
+      cisco.iosxr.iosxr_config:
+        lines:
+          - pass
+        parents: route-policy ACCEPT-ALL
+        save_when: modified
+      tags: route_policy
+
+    # ================================================
+    # Task 6: Configure OSPF
+    # ================================================
+    - name: Configure OSPF Process {{ ospf_process_id }}
+      cisco.iosxr.iosxr_config:
+        lines:
+          - router-id {{ ospf_router_id }}
+          - redistribute bgp {{ bgp_asn }} metric 100 metric-type 1 route-policy BGP-TO-OSPF
+          - redistribute eigrp {{ eigrp_asn }} metric 100 metric-type 1 route-policy EIGRP-TO-OSPF
+          - area {{ ospf_area }}
+          - interface {{ ospf_interface }}
+        parents: router ospf {{ ospf_process_id }}
+        save_when: modified
+      tags: ospf
+
+    # ================================================
+    # Task 7: Configure OSPF Redistribution Policies
+    # ================================================
+    - name: Configure BGP to OSPF Route Policy
+      cisco.iosxr.iosxr_config:
+        lines:
+          - pass
+        parents: route-policy BGP-TO-OSPF
+        save_when: modified
+      tags: ospf_redistribution
+
+    - name: Configure EIGRP to OSPF Route Policy
+      cisco.iosxr.iosxr_config:
+        lines:
+          - pass
+        parents: route-policy EIGRP-TO-OSPF
+        save_when: modified
+      tags: ospf_redistribution
+
+    # ================================================
+    # Task 8: Configure EIGRP
+    # ================================================
+    - name: Configure EIGRP AS {{ eigrp_asn }}
+      cisco.iosxr.iosxr_config:
+        lines:
+          - address-family ipv4
+          - interface {{ eigrp_interface }}
+          - exit-af-interface
+          - topology base
+          - exit-af-topology
+        parents: router eigrp {{ eigrp_asn }}
+        save_when: modified
+      tags: eigrp
+
+    # ================================================
+    # Task 9: Configure IKEv2 Keyring
+    # ================================================
+    - name: Configure IKEv2 Keyring
+      cisco.iosxr.iosxr_config:
+        lines:
+          - peer {{ bgp_neighbor }}
+          - address {{ bgp_neighbor }}
+          - pre-shared-key local {{ ipsec_psk }}
+          - pre-shared-key remote {{ ipsec_psk }}
+        parents: crypto ikev2 keyring IPSEC-KEYRING
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 10: Configure IKEv2 Proposal
+    # ================================================
+    - name: Configure IKEv2 Proposal
+      cisco.iosxr.iosxr_config:
+        lines:
+          - encryption aes-cbc-256
+          - integrity sha256
+          - group 14
+        parents: crypto ikev2 proposal IKEV2-PROPOSAL
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 11: Configure IKEv2 Policy
+    # ================================================
+    - name: Configure IKEv2 Policy
+      cisco.iosxr.iosxr_config:
+        lines:
+          - proposal IKEV2-PROPOSAL
+        parents: crypto ikev2 policy IKEV2-POLICY
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 12: Configure IKEv2 Profile
+    # ================================================
+    - name: Configure IKEv2 Profile
+      cisco.iosxr.iosxr_config:
+        lines:
+          - match identity remote address {{ bgp_neighbor }} 255.255.255.255
+          - identity local address {{ bgp_interface_ip }}
+          - authentication local pre-share
+          - authentication remote pre-share
+          - keyring local IPSEC-KEYRING
+          - lifetime 86400
+          - dpd 10 3 on-demand
+        parents: crypto ikev2 profile IKEV2-PROFILE
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 13: Configure IPSec Transform Set
+    # ================================================
+    - name: Configure IPSec Transform Set
+      cisco.iosxr.iosxr_config:
+        lines:
+          - mode transport
+          - ah-authenticator sha256
+        parents: crypto ipsec transform-set AH-SHA256-SET
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 14: Configure IPSec Profile
+    # ================================================
+    - name: Configure IPSec Profile
+      cisco.iosxr.iosxr_config:
+        lines:
+          - set transform-set AH-SHA256-SET
+          - set ikev2-profile IKEV2-PROFILE
+          - set security-association lifetime seconds 3600
+          - set security-association lifetime kilobytes 4608000
+        parents: crypto ipsec profile IPSEC-PROFILE
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 15: Apply IPSec to BGP Interface
+    # ================================================
+    - name: Apply IPSec Protection to BGP Interface
+      cisco.iosxr.iosxr_config:
+        lines:
+          - tunnel protection ipsec profile IPSEC-PROFILE
+        parents: interface {{ bgp_interface }}
+        save_when: modified
+      tags: ipsec
+
+    # ================================================
+    # Task 16: Save Configuration
+    # ================================================
+    - name: Save running configuration to startup
+      cisco.iosxr.iosxr_config:
+        save_when: always
+      tags: save
+
+    # ================================================
+    # Task 17: Verify Configuration
+    # ================================================
+    - name: Verify BGP Configuration
+      cisco.iosxr.iosxr_command:
+        commands:
+          - show bgp ipv4 unicast summary
+          - show bgp neighbors {{ bgp_neighbor }}
+      register: bgp_output
+      tags: verify
+
+    - name: Verify OSPF Configuration
+      cisco.iosxr.iosxr_command:
+        commands:
+          - show ospf interface brief
+          - show ospf neighbor
+      register: ospf_output
+      tags: verify
+
+    - name: Verify EIGRP Configuration
+      cisco.iosxr.iosxr_command:
+        commands:
+          - show eigrp interfaces
+          - show eigrp neighbors
+      register: eigrp_output
+      tags: verify
+
+    - name: Verify IPSec Configuration
+      cisco.iosxr.iosxr_command:
+        commands:
+          - show crypto ikev2 sa
+          - show crypto ipsec sa
+      register: ipsec_output
+      tags: verify
+
+    - name: Display Verification Results
+      debug:
+        msg:
+          - "BGP Status: {{ bgp_output.stdout_lines }}"
+          - "OSPF Status: {{ ospf_output.stdout_lines }}"
+          - "EIGRP Status: {{ eigrp_output.stdout_lines }}"
+          - "IPSec Status: {{ ipsec_output.stdout_lines }}"
+      tags: verify

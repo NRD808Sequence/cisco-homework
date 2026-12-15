@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Three Interfaces, One Router, Automated with Ansible</title><link rel="stylesheet" href="../../style.css"></head><body>
+<nav><a href="../../index.html">← All homework</a></nav>
+<h1 id="three-interfaces-one-router-automated-with-ansible">Three
+Interfaces, One Router, Automated with Ansible</h1>
+<p>Nikolas · Cisco class · week of 2025-12-29</p>
+<p><strong>The assignment:</strong> configure three interfaces, diagram
+the config, automate it with Ansible with help from an AI assistant,
+generate a playbook and put it in a repo.</p>
+<h2 id="1-my-diagram">1. My diagram</h2>
+<p><img loading="lazy" src="diagram.jpg"
+alt="Router with three networks: EIGRP, OSPF and BGP" /></p>
+<p>Visio file: <a href="diagram.vsdx">diagram.vsdx</a></p>
+<h2 id="2-addressing-plan">2. Addressing plan</h2>
+<p>The router is a Cisco 8201-24H8FH.</p>
+<table>
+<thead>
+<tr>
+<th>Network</th>
+<th>Protocol</th>
+<th>Router interface IP</th>
+<th>Playbook interface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>169.254.90.12/30 (VPN)</td>
+<td>BGP, AS 65501</td>
+<td>169.254.90.13</td>
+<td>HundredGigE0/0/0/0</td>
+</tr>
+<tr>
+<td>10.30.0.0/16</td>
+<td>OSPF, area 1</td>
+<td>10.30.0.1</td>
+<td>HundredGigE0/0/0/1</td>
+</tr>
+<tr>
+<td>192.168.50.0/24</td>
+<td>EIGRP, AS 20</td>
+<td>192.168.50.1</td>
+<td>HundredGigE0/0/0/2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Redistribution:</strong> BGP and EIGRP routes go into OSPF.
+OSPF does not send routes back to either one.</p>
+<p><strong>Protection:</strong> the BGP link uses IPsec with IKEv2,
+SHA-256 and group 14.</p>
+<h2 id="3-the-playbook">3. The playbook</h2>
+<p>File: <a href="playbook.yml">playbook.yml</a></p>
+<p>It configures the three interfaces, then BGP, OSPF, EIGRP and IPsec,
+and finishes with <code>show</code> commands to check each one.</p>
+<p><strong>Not tested on a router.</strong> I designed the networks, and
+an AI assistant wrote the playbook from my requirements.</p>
+<p>The two secrets, <code>vault_router_password</code> and
+<code>vault_ipsec_psk</code>, are not in this repo. They belong in an
+Ansible Vault file.</p>
+</body></html>
